@@ -298,7 +298,7 @@ final class AboutPage extends PageActivity.Page {
     private void bindTable() {
         table.removeAllViews();
         table.addView(ui.kv("网络权限", "仅更新时联网", 22,
-            "日常跳广告完全离线，无障碍服务绝不联网；仅检查更新与下载新版安装包时连接 GitHub，不上传任何本机数据。", Ui.FIELD_ON));
+            "日常跳广告完全离线，无障碍服务绝不联网；仅检查更新与下载新版安装包时连接 GitHub 及其镜像（jsDelivr、加速镜像），安装前强制校验 SHA-256 和签名，不上传任何本机数据", Ui.FIELD_ON));
         if (scope.all()) {
             table.addView(ui.kv("生效范围", "全部应用", 20,
                 "除受保护的应用外都会识别；可以在「生效范围」里单独关掉某个应用。", 0));
@@ -321,7 +321,7 @@ final class AboutPage extends PageActivity.Page {
         note.append("*");
         note.setSpan(new android.text.style.SuperscriptSpan(), st, note.length(), 0);
         note.append("，不是精确计时。");
-        table.addView(ui.kv("节省时间", "约 " + Ui.saved(scope.savedSeconds()), 20, note, 0));
+        table.addView(ui.kv("节省时间", Ui.savedWithApprox("", "约 ", scope.savedSeconds()), 20, note, 0));
     }
 
     private void confirmClear() {

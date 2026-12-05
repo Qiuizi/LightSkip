@@ -31,6 +31,8 @@ public final class MainActivity extends Activity implements AppCatalog.Listener 
     private AppCatalog catalog;
 
     private ScrollView scroll;
+    private View statusMask;
+    private int statusMaskColor = -1;
     private LinearLayout field;
     private GradientDrawable fieldBg;
     private int fieldColor = Ui.FIELD_ON;
@@ -77,7 +79,34 @@ public final class MainActivity extends Activity implements AppCatalog.Listener 
         LinearLayout page = ui.frame(true);
         ui.pad(page, 0, 0, 0, 28);
         scroll.addView(page);
-        setContentView(scroll);
+
+        // Android 15 强制 edge-to-edge，滚动内容会画到状态栏下面：根容器叠一层状态栏遮罩挡住它。
+        final FrameLayout root = new FrameLayout(this);
+        root.addView(scroll, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        statusMask = new View(this);
+        statusMask.setClickable(false);
+        statusMask.setFocusable(false);
+        statusMask.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        statusMask.setBackgroundColor(fieldColor);
+        final FrameLayout.LayoutParams maskLp = new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 0, Gravity.TOP);
+        root.addView(statusMask, maskLp);
+        setContentView(root);
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets insets) {
+                int top = android.os.Build.VERSION.SDK_INT >= 30
+                    ? insets.getInsets(android.view.WindowInsets.Type.statusBars()).top
+                    : insets.getSystemWindowInsetTop();
+                if (maskLp.height != top) {
+                    maskLp.height = top;
+                    statusMask.setLayoutParams(maskLp);
+                    statusMask.requestLayout();
+                }
+                return insets;
+            }
+        });
+        root.requestApplyInsets();
         scroll.setOnScrollChangeListener(new View.OnScrollChangeListener() {
             @Override public void onScrollChange(View v, int x, int y, int ox, int oy) { syncStatusBar(); }
         });
@@ -320,7 +349,7 @@ public final class MainActivity extends Activity implements AppCatalog.Listener 
         if (updateErrorMsg != null && !updateErrorMsg.isEmpty()) {
             ui.confirm(
                 "升级未完成",
-                updateErrorMsg + "\n\n你可以改用浏览器打开 GitHub Releases 手动下载。",
+                updateErrorMsg + "\n\n点「浏览器打开」跳到发布页手动下载",
                 "浏览器打开",
                 false,
                 new Runnable() {
@@ -518,8 +547,9 @@ public final class MainActivity extends Activity implements AppCatalog.Listener 
                 statusTitle.setText("正在替你跳");
                 SpannableStringBuilder b = new SpannableStringBuilder("今天 ");
                 boldAppend(b, String.valueOf(today));
-                b.append(" 次，累计约省 ");
-                boldAppend(b, Ui.saved(scope.savedSeconds()));
+                String savedText = Ui.saved(scope.savedSeconds());
+                b.append(savedText.startsWith("不到") ? " 次，累计省 " : " 次，累计约省 ");
+                boldAppend(b, savedText);
                 // no trailing period
                 statusSub.setText(b);
                 break;
@@ -648,7 +678,12 @@ public final class MainActivity extends Activity implements AppCatalog.Listener 
         } else {
             c = fieldColor;
         }
-        getWindow().setStatusBarColor(h > 0 && y > h - ui.dp(40) ? Ui.BG : c);
+        int color = h > 0 && y > h - ui.dp(40) ? Ui.BG : c;
+        getWindow().setStatusBarColor(color);
+        if (statusMask != null && statusMaskColor != color) {
+            statusMaskColor = color;
+            statusMask.setBackgroundColor(color);
+        }
     }
 
     @Override

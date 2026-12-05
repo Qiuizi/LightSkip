@@ -741,6 +741,12 @@ final class Ui {
         return m + " 分钟";
     }
 
+    /** 「约 X 分钟」：X 以「不到」开头时本身已含近似，不再叠加「约」。 */
+    static String savedWithApprox(String prefixWhenApprox, String prefixWhenExact, long seconds) {
+        String s = saved(seconds);
+        return (s.startsWith("不到") ? prefixWhenApprox : prefixWhenExact) + s;
+    }
+
     /** 内置规则里真实应用的数量（排除内置测试页）。 */
     static int builtinAppCount() {
         int n = 0;
