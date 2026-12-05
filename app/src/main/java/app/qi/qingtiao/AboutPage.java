@@ -216,10 +216,10 @@ final class AboutPage extends PageActivity.Page {
     }
 
     private void showErrorSheet() {
-        String msg = lastErrorMsg.isEmpty() ? "连接更新源失败，可以重试或直接用浏览器打开发布页。" : lastErrorMsg;
+        String msg = lastErrorMsg.isEmpty() ? "连接更新源失败，可以重试或直接用浏览器打开发布页" : lastErrorMsg;
         ui.confirm(
             "更新未完成",
-            msg + "\n\n点「浏览器打开」将跳转到 GitHub Releases 页面手动下载。",
+            msg + "\n\n点「浏览器打开」跳到发布页手动下载",
             "浏览器打开",
             false,
             new Runnable() {
@@ -236,7 +236,7 @@ final class AboutPage extends PageActivity.Page {
         updateItem.desc.setVisibility(View.VISIBLE);
         switch (updateState) {
             case CHECKING:
-                updateItem.desc.setText("正在连接 GitHub Releases 检查新版本…");
+                updateItem.desc.setText("正在检查新版本…");
                 tv.setText("检查中…");
                 tv.setTextColor(Ui.INK_3);
                 tv.setTypeface(null);

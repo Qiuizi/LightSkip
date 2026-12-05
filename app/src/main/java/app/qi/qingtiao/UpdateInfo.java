@@ -162,7 +162,12 @@ final class UpdateInfo {
                 if (major == 0 && patch == 0 && minor > 0) {
                     return minor;
                 }
-                return major * 10000 + minor * 100 + patch;
+                // 本项目版本号约定：1.0.0 -> 100，1.0.1 -> 101。
+                if (minor <= 9 && patch <= 9) {
+                    return major * 100 + minor * 10 + patch;
+                }
+                // 无法可靠推断时视为无更新，避免误报“永远有新版本”。
+                return currentVersionCode;
             }
         }
         return currentVersionCode;
